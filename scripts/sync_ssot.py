@@ -277,7 +277,7 @@ def build_json_ld(ssot):
                     "@type": "OpeningHoursSpecification",
                     "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
                     "opens": "10:00",
-                    "closes": "17:00"
+                    "closes": "15:00"
                 }
             ],
             "hasMenu": {
