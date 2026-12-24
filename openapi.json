@@ -3,7 +3,7 @@
   "info": {
     "title": "圖圖公開商品目錄",
     "version": "1.0.0",
-    "description": "下載公開商品目錄後，依 catalog 的 sku、name、series 篩選。不是即時庫存或下單 API。支援 WebMCP 的瀏覽器可使用 tutu_list_catalog，以 query 或 category 篩選。"
+    "description": "下載公開商品目錄後，依 catalog 的 sku、name、series 篩選。不是即時庫存或下單 API。支援 WebMCP 的瀏覽器可使用 tutu_list_catalog，以 query 或 category 查詢公開資料；食材排除或過敏查詢回傳 dietary_confirmation_required，而非安全商品清單。未列出食材不等於不含，特殊飲食需求請先向店家確認配方與交叉接觸。"
   },
   "servers": [
     {
@@ -15,7 +15,7 @@
       "get": {
         "operationId": "getCakeCatalog",
         "summary": "圖圖公開商品目錄",
-        "description": "下載公開商品目錄後，依 catalog 的 sku、name、series 篩選。不是即時庫存或下單 API。支援 WebMCP 的瀏覽器可使用 tutu_list_catalog，以 query 或 category 篩選。",
+        "description": "下載公開商品目錄後，依 catalog 的 sku、name、series 篩選。不是即時庫存或下單 API。支援 WebMCP 的瀏覽器可使用 tutu_list_catalog，以 query 或 category 查詢公開資料；食材排除或過敏查詢回傳 dietary_confirmation_required，而非安全商品清單。未列出食材不等於不含，特殊飲食需求請先向店家確認配方與交叉接觸。",
         "responses": {
           "200": {
             "description": "Public read-only JSON",

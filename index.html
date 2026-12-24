@@ -887,9 +887,10 @@
       <div class="w-full md:w-72">
         <label for="menu-search" class="sr-only">搜尋甜點名稱、口味或原料關鍵字</label>
         <div class="relative">
-          <input id="menu-search" type="search" placeholder="搜尋：毛巾捲、巴斯克、黑芝麻、抹茶..." class="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-[#1E1916] border border-white/15 text-sm text-[#FFF8F0] placeholder-[#C4B5A6]/60 focus:outline-none focus:border-amber-400" />
+          <input id="menu-search" type="search" aria-describedby="menu-search-tip" placeholder="搜尋：毛巾捲、巴斯克、黑芝麻、抹茶..." class="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-[#1E1916] border border-white/15 text-sm text-[#FFF8F0] placeholder-[#C4B5A6]/60 focus:outline-none focus:border-amber-400" />
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-60">🔍</span>
         </div>
+        <p id="menu-search-tip" class="mt-2 text-xs leading-relaxed text-[#C4B5A6]">僅供品名、口味與食材關鍵字查詢；不是無過敏原或排除食材篩選。特殊飲食需求請先向店家確認。</p>
       </div>
     </div>
 
@@ -967,7 +968,8 @@
     </div>
 
     <div id="menu-empty" class="hidden glass-panel rounded-2xl p-8 text-center my-6">
-      <p class="text-base font-semibold text-[#FFF8F0] mb-2">找不到符合此關鍵字的甜點品項</p>
+      <p id="menu-empty-message" role="status" aria-live="polite" class="text-base font-semibold text-[#FFF8F0] mb-2">找不到符合此關鍵字的甜點品項</p>
+      <p id="menu-dietary-contact" class="hidden text-sm text-[#C4B5A6] mb-4">店家電話：<a class="underline text-amber-200" href="tel:+886933242093">0933-242-093</a>（10:00–15:00）</p>
       <button type="button" id="btn-reset-filter" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-semibold text-amber-200 hover:bg-amber-500/30">重置搜尋與分類</button>
     </div>
   </main>
@@ -1286,7 +1288,7 @@
     已更新
   </div>
 
-  <script src="haotian-webmcp-bridge.js?v=2.2"></script>
+  <script src="haotian-webmcp-bridge.js?v=2.3"></script>
   <script>
     (function () {
       'use strict';
@@ -2021,7 +2023,18 @@
 
       var DIETARY_UNIVERSAL_TERMS = ['生酮', '無麩質', '無麵粉', '低碳', '低醣', '無加糖', '無砂糖', '無精製糖', '代糖', '減糖', '控糖', '低糖'];
 
+      function needsDietaryConfirmation(query) {
+        var q = String(query || '');
+        if (typeof q.normalize === 'function') q = q.normalize('NFKC');
+        q = q.toLowerCase().replace(/[\s\u200b-\u200d\uFEFF]+/g, '');
+        if (/(過敏|过敏|不耐|不能|不可以|忌口|禁食|避開|避开|避免|排除|不含|不加|不吃|不使用|不用|不要|不放|沒有|没有|沒加|没加|無|无|純素|纯素|素食)/.test(q)) return true;
+        var words = String(query || '').toLowerCase();
+        if (typeof words.normalize === 'function') words = words.normalize('NFKC');
+        return /\b(?:no|not|without|avoid(?:ing)?|exclud(?:e|ing)|free|allerg(?:y|ies|ic|en|ens)|intoleran\w*|vegan|vegetarian|safe)\b/i.test(words);
+      }
+
       function matchesSmartSearch(item, rawQuery) {
+        if (needsDietaryConfirmation(rawQuery)) return false;
         var q = normalizeForSearch(rawQuery.trim());
         if (!q) return true;
         for (var i = 0; i < DIETARY_UNIVERSAL_TERMS.length; i++) {
@@ -2052,6 +2065,11 @@
         var grid = document.getElementById('menu-grid');
         var empty = document.getElementById('menu-empty');
         if (!grid) return;
+        var dietaryQuery = needsDietaryConfirmation(state.searchQuery);
+        var emptyMessage = document.getElementById('menu-empty-message');
+        var dietaryContact = document.getElementById('menu-dietary-contact');
+        if (emptyMessage) emptyMessage.textContent = dietaryQuery ? '無法用關鍵字確認不含特定食材或是否適合過敏者。請先向店家確認配方及共用器具可能造成的交叉接觸，再決定是否訂購。' : '找不到符合此關鍵字的甜點品項';
+        if (dietaryContact) dietaryContact.classList.toggle('hidden', !dietaryQuery);
 
         var filtered = MENU_ITEMS.filter(function (item) {
           var catOk = state.activeCategory === 'all' || item.cat === state.activeCategory;
